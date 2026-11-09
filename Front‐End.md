@@ -3,18 +3,18 @@ Essa página serve como um guia sobre as funcionalidades de interface o como as 
 ***
 
 ## HTML (com React/JSX)
-
+### O que é o React?
 Para desenvolvermos de forma mais produtiva, estamos usando o React.js. É uma biblioteca de front-end que nos permite
 criar componentes e desenvolver interfaces do usuário junto com Javascript, dando mais interatividade no projeto, além de outros recursos, como componentização e roteamento de páginas.
 
 Não se assuste nesse primeiro momento, grande parte do trabalho será com o HTML padrão que conhecemos, mas escrito dentro de um arquivo `.jsx`. A seguir um exemplo prático:
-
+### Exemplo no código
 ```jsx
 function dizerOlaMundo() {
    alert("Olá Mundo!");
 }
 
-function Pagina() {
+function PaginaTeste() {
   return (
     <div>
       <p>Meu componente com React</p>
@@ -27,6 +27,7 @@ function Pagina() {
 }
 
 ```
+### Entendendo o código
 Vamos por partes, primeiramente, o arquivo é Javascript mas a partir do momento que declaramos uma função que retorna um código HTML,
 nós temos um componente React. Isso significa que, as nossas páginas HTML devem ser escritas dentro de um return de um função, e assim a interface será renderizada. Todo o resto funciona da mesma forma que um HTML normal, apenas há algumas mudanças na formatação de propriedades, como `onclick` do HTML passa a ser `onClick` no JSX/React. De forma geral, a maioria das proriedades dos elementos apenas passaram a ser escritas em <em>camelCase</em>, o resto segue igual.
 
@@ -39,7 +40,7 @@ Recomendo alguns materiais úteis para auxiliar os estudos e desenvolvimento com
 - [Playlist de videoaulas de React (Recomendo a partir da terceira aula)](https://youtube.com/playlist?list=PLnDvRpP8BneyVA0SZ2okm-QBojomniQVO&si=pXm-daaxfw3mqT8q)
 
 ## CSS
-
+### Como estilizar CSS no projeto
 A estilização com CSS no projeto funciona de duas formas, estilos da página e estilos globais (componentes, cores etc).
 
 Por exemplo se baseando na página de login:
