@@ -5,7 +5,7 @@ Este espaço foi criado para ajudar todo o grupo a desenvolver a nossa plataform
 ## 📖 Guias de Desenvolvimento
 Clique nos links abaixo ou utilize o menu lateral para acessar os tutoriais passo a passo:
 
-* [Guia: Ícones (Lucide)](https://github.com/MacesDSM/aprenda-mais/wiki/FrontEnd) - Como usar elementos visuais no React.
-* [Guia: Persistência de Dados (Services)](https://github.com/MacesDSM/aprenda-mais/wiki/BackEnd) - Como salvar e buscar coisas no LocalStorage.
+* [Guia: Front End](https://github.com/MacesDSM/aprenda-mais/wiki/FrontEnd) - Como usar elementos visuais no React.
+* [Guia: Back End](https://github.com/MacesDSM/aprenda-mais/wiki/BackEnd) - Como salvar e buscar coisas no LocalStorage.
 
 Se tiver qualquer dúvida, mande mensagem no nosso grupo do WhatsApp!
