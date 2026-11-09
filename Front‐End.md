@@ -44,7 +44,7 @@ Recomendo alguns materiais úteis para auxiliar os estudos e desenvolvimento com
 A estilização com CSS no projeto funciona de duas formas, estilos da página e estilos globais (componentes, cores etc).
 
 Por exemplo se baseando na página de login:
-<img width="1422" height="816" alt="image" src="https://github.com/user-attachments/assets/cc5e24e6-3d4d-4581-94aa-a1ba35d0434c" />
+<img width="1422" height="716" alt="image" src="https://github.com/user-attachments/assets/cc5e24e6-3d4d-4581-94aa-a1ba35d0434c" />
 
 Podemos ver que, existem dois tipos de estilização: por componentes e de páginas. Sendo breve, quando um componente se repete em outras páginas, ele é um componente, e deve ser estilizado no arquivo `/css/components.css`. Caso seja um ajuste de layout de uma página específica
 como um painel do login, ele deve ser declarado em um estilo `[nomePagina].model.css`.
