@@ -1,4 +1,4 @@
-# 🚀 Bem-vindo à Wiki do Projeto Integrador!
+# 🚀 Bem-vindo à Wiki do Aprenda Mais!
 
 Este espaço foi criado para ajudar todo o grupo a desenvolver a nossa plataforma de divulgação de cursos de forma padronizada e sem dores de cabeça.
 
