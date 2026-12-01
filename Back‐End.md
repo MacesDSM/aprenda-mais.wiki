@@ -1,8 +1,87 @@
 # Back-End (Services e localStorage)
+## Arquitetura de Dados e Camada de Services
 
-Segue um guia de como usar as classes e APIs para buscar e realizar operações com os dados do localStorage
+Como o escopo deste projeto não utiliza um banco de dados externo ou API REST, desenvolvemos uma camada de **Services** em JavaScript Vanilla para simular o back-end. Essa camada atua como intermediária entre a interface (React) e a persistência local do navegador (`localStorage`).
+
+### Objetivos da Arquitetura
+
+* **Desacoplamento:** Isolar as regras de negócio e a manipulação de dados dos componentes visuais do React.
+* **Reutilização de Código:** Evitar repetição de lógica CRUD através de herança orientada a objetos.
+* **Escalabilidade:** Permitir que, em futuras versões do projeto, o `localStorage` seja substituído por chamadas `fetch` ou `axios` para uma API real sem a necessidade de alterar as telas do front-end.
 
 ---
+
+### Estrutura de Classes
+
+A arquitetura é baseada em uma classe mãe genérica (`BaseService`) e classes especialistas para cada entidade do sistema.
+
+#### 1. `BaseService` (Classe Base)
+Centraliza todas as operações padrão de persistência no `localStorage`. Ao ser instanciada por uma classe filha, recebe a chave (`key`) que funciona como o nome da "tabela" no armazenamento local.
+
+* **`bootstrap()`:** Verifica se a chave já existe no `localStorage`. Caso não exista, inicializa o registro com um array vazio (`[]`).
+* **`findAll()`:** Busca os dados armazenados na chave correspondente, converte de JSON para objeto JavaScript e retorna a lista completa.
+* **`findById(id)`:** Localiza e retorna um único registro pelo seu identificador numérico.
+* **`save(request)`:** Calcula automaticamente o próximo ID sequencial, anexa ao objeto recebido, salva na lista atualizada e retorna o registro criado.
+* **`update(id, request)`:** Localiza o registro pelo ID e mescla os novos dados mantendo a integridade do identificador original.
+* **`deleteById(id)`:** Remove o registro correspondente ao ID informado.
+* **`count()`:** Retorna a quantidade total de registros armazenados naquela entidade.
+
+#### 2. Services Especializados
+Cada entidade da modelagem possui seu próprio Service, herdando os métodos da `BaseService` via `extends`:
+
+* **`CursoService` & `CategoriaCursoService`:** Gerenciam o catálogo de cursos e suas respectivas categorias.
+* **`UsuarioService`:** Gerencia o cadastro geral de usuários e atua como orquestrador para os perfis específicos.
+* **`EstudanteService`, `AutorService` & `AdminService`:** Armazenam os dados exclusivos de cada perfil.
+
+---
+
+### Relacionamento de Usuários (Herança 1:1)
+
+Para representar a especialização de usuários (Admin, Autor e Estudante) no `localStorage`, o `UsuarioService` implementa um fluxo coordenado no método `save()`:
+
+1. **Validação:** Verifica se o `tipoUsuario` informado é válido através de expressão regular.
+2. **Persistência Geral:** Salva os dados comuns (`nome`, `email`, `senha`, `tipoUsuario`) na tabela `"usuario"` através do `super.save()`, gerando um `id` único.
+3. **Delegação por Perfil:** Utiliza uma estrutura de despacho (`#executarPorTipoUsuario`) para acionar o Service especialista correspondente (`AutorService` ou `EstudanteService`), repassando exatamente o mesmo `id` gerado na etapa anterior para manter o vínculo `1:1`.
+
+---
+
+## Exemplo de Consumo no Front-end
+
+Nos componentes React, os Services são instanciados fora do ciclo de renderização para otimizar o uso de memória e consumidos dentro de eventos ou hooks:
+
+```jsx
+import { useEffect, useState } from 'react';
+import { CursoService } from '../services/CursoService.mjs';
+
+const cursoService = new CursoService();
+
+export function VitrineCursos() {
+  const [cursos, setCursos] = useState([]);
+
+  useEffect(() => {
+    // Carrega os cursos do localStorage ao montar o componente
+    const listaCursos = cursoService.findAll();
+    setCursos(listaCursos);
+  }, []);
+
+  const handleCadastrar = (novoCurso) => {
+    // Salva o novo registro sem precisar informar o ID manualmente
+    cursoService.save(novoCurso);
+    setCursos(cursoService.findAll());
+  };
+
+  return (
+    // Renderização da interface...
+  );
+}
+```
+
+---
+
+## Carga Inicial de Dados (Mock)
+
+Para facilitar testes e demonstrações, o sistema conta com uma rotina de inicialização (`mock()`) executada no ponto de entrada da aplicação (`main.jsx`). Ela verifica via `service.count()` se a base local possui apenas o administrador padrão e, em caso positivo, popula automaticamente as entidades com dados fictícios de cursos, categorias, autores e estudantes.
+
 
 ## 🧭 Como Utilizar os Services no Front-end (React)
 
