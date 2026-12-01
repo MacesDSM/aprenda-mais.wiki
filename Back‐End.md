@@ -43,8 +43,83 @@ Para representar a especialização de usuários (Admin, Autor e Estudante) no `
 2. **Persistência Geral:** Salva os dados comuns (`nome`, `email`, `senha`, `tipoUsuario`) na tabela `"usuario"` através do `super.save()`, gerando um `id` único.
 3. **Delegação por Perfil:** Utiliza uma estrutura de despacho (`#executarPorTipoUsuario`) para acionar o Service especialista correspondente (`AutorService` ou `EstudanteService`), repassando exatamente o mesmo `id` gerado na etapa anterior para manter o vínculo `1:1`.
 
+## Arquitetura de Filtros: Padrão Specifications & Builder
+
+Para evitar lógicas complexas de filtragem e ordenação espalhadas pelos componentes visuais do React, implementamos uma camada de **Specifications**. Essa arquitetura combina o conceito de especificações de busca com o **Builder Pattern (Interface Fluente)**, permitindo encadear múltiplos critérios de forma legível e modular.
+
 ---
 
+## Como a Arquitetura Funciona
+
+A estrutura é composta por uma classe base genérica (`BaseSpecifications`) e classes especialistas para cada domínio (como `CursoSpecifications`).
+
+#### 1. Fluxo de Execução (Fluent Interface)
+1. **Inicialização (`constructor`):** Recebe a lista inicial de objetos (geralmente vinda de um `Service`, como `cursoService.findAll()`).
+2. **Encadeamento de Filtros (`spec...`):** Cada método de filtro modifica ou filtra o estado interno da lista e retorna a própria instância (`return this`), permitindo chamar vários filtros em sequência.
+3. **Finalização (`build()`):** Encerra o encadeamento e devolve o array final (`Array<T>`) pronto para ser renderizado na tela.
+
+---
+
+### Exemplo de Implementação
+
+### Classe Especialista (`CursoSpecifications`)
+Cada método encapsula uma regra específica de filtro ou ordenação, tratando inclusive casos em que o parâmetro da URL (`searchParams`) vem nulo ou vazio:
+
+```javascript
+export class CursoSpecifications extends BaseSpecifications {
+  constructor(listaInicial) {
+    super(listaInicial);
+  }
+
+  /**
+   * Filtra os cursos pelo ID da categoria, caso o parâmetro seja informado.
+   */
+  specCategoriaId(categoriaId) {
+    if (categoriaId) {
+      this.lista = this.lista.filter(
+        (curso) => curso.categoria && curso.categoria.id == categoriaId
+      );
+    }
+    return this;
+  }
+
+  /**
+   * Ordena a lista por data de criação (crescente ou decrescente).
+   */
+  specOrdemByData(ordem = "asc") {
+    if (ordem === "desc") {
+      this.lista = [...this.lista].sort((a, b) => b.dataCriacao - a.dataCriacao);
+    } else {
+      this.lista = [...this.lista].sort((a, b) => a.dataCriacao - b.dataCriacao);
+    }
+    return this;
+  }
+}
+```
+
+---
+
+### Consumo no Front-end (React + URL SearchParams)
+
+Nos componentes de listagem, as *Specifications* se integram diretamente com os parâmetros de busca da URL (`useSearchParams`), mantendo o código da interface limpo:
+
+```javascript
+// Busca a base completa no Service e aplica os filtros dinâmicos da URL
+const listaCompleta = cursoService.findAll();
+
+const cursosFiltrados = new CursoSpecifications(listaCompleta)
+  .specOrdemByData(searchParams.get("ordem") || "asc")
+  .specCategoriaId(searchParams.get("categoriaId"))
+  .build();
+```
+
+### Vantagens dessa Abordagem
+* **Código Declarativo:** Basta ler a cadeia de métodos para entender exatamente quais regras estão sendo aplicadas na tela.
+* **Segurança contra Parâmetros Vazios:** Se o usuário não selecionar uma categoria na interface, o método `specCategoriaId(null)` simplesmente ignora o filtro e passa a lista adiante sem quebrar o encadeamento.
+* **Fácil Manutenção:** Para criar um novo filtro (ex: `specBuscaPorTitulo`), basta adicionar um novo método na classe sem alterar os componentes React existentes.
+
+
+---
 ## Exemplo de Consumo no Front-end
 
 Nos componentes React, os Services são instanciados fora do ciclo de renderização para otimizar o uso de memória e consumidos dentro de eventos ou hooks:
